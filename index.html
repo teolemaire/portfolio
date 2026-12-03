@@ -45,23 +45,6 @@
         
         canvas {
             display: block;
-            touch-action: none;
-        }
-
-        button:focus-visible,
-        a:focus-visible,
-        .project-card:focus-visible {
-            outline: 3px solid #ffd166;
-            outline-offset: 3px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
         }
         
         .header {
@@ -290,9 +273,6 @@
             font-size: 13px;
             color: #333;
             font-weight: 500;
-            font-family: inherit;
-            text-align: left;
-            width: 100%;
         }
 
         .project-option:hover {
@@ -1038,12 +1018,12 @@
                 <h3>Email</h3>
                 <p>leteomaire@gmail.com</p>
             </a>
-            <a href="https://linkedin.com/in/teolemaire" target="_blank" rel="noopener noreferrer" class="contact-card">
+            <a href="https://linkedin.com/in/teolemaire" target="_blank" class="contact-card">
                 <div class="contact-icon">💼</div>
                 <h3>LinkedIn</h3>
                 <p>linkedin.com/in/teolemaire</p>
             </a>
-            <a href="https://github.com/teolemaire" target="_blank" rel="noopener noreferrer" class="contact-card">
+            <a href="https://github.com/teolemaire" target="_blank" class="contact-card">
                 <div class="contact-icon">🐙</div>
                 <h3>GitHub</h3>
                 <p>github.com/teolemaire</p>
@@ -1343,8 +1323,6 @@
             constructor(element, callbacks = {}) {
                 this.element = element;
                 this.isDragging = false;
-                this.hasDragged = false;
-                this.startPos = { x: 0, y: 0 };
                 this.previousPos = { x: 0, y: 0 };
                 this.callbacks = callbacks;
                 this.setupListeners();
@@ -1360,8 +1338,6 @@
 
             onDown(e) {
                 this.isDragging = true;
-                this.hasDragged = false;
-                this.startPos = { x: e.clientX, y: e.clientY };
                 this.previousPos = { x: e.clientX, y: e.clientY };
                 this.callbacks.onDown?.();
             }
@@ -1370,15 +1346,6 @@
                 if (this.isDragging) {
                     const deltaX = e.clientX - this.previousPos.x;
                     const deltaY = e.clientY - this.previousPos.y;
-
-                    // Un déplacement de plus de 5 px est considéré comme une rotation,
-                    // et non comme un clic.
-                    const totalDistance = Math.hypot(
-                        e.clientX - this.startPos.x,
-                        e.clientY - this.startPos.y
-                    );
-                    if (totalDistance > 5) this.hasDragged = true;
-
                     this.previousPos = { x: e.clientX, y: e.clientY };
                     this.callbacks.onMove?.({ deltaX, deltaY });
                 }
@@ -1390,7 +1357,7 @@
             }
 
             onClick(e) {
-                if (!this.hasDragged) {
+                if (!this.isDragging) {
                     this.callbacks.onClick?.(e);
                 }
             }
@@ -1429,12 +1396,11 @@
         // GESTIONNAIRE D'INTERACTION
         // ============================================
         class InteractionManager {
-            constructor(camera, markerObjects, globe) {
+            constructor(camera, markerObjects) {
                 this.raycaster = new THREE.Raycaster();
                 this.mouse = new THREE.Vector2();
                 this.camera = camera;
                 this.markerObjects = markerObjects;
-                this.globe = globe;
             }
 
             checkIntersections(event, rect) {
@@ -1442,15 +1408,8 @@
                 this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 
                 this.raycaster.setFromCamera(this.mouse, this.camera);
-
-                // Le globe masque les marqueurs situés sur sa face arrière.
-                const globeIntersections = this.raycaster.intersectObject(this.globe, false);
-                const markerIntersections = this.raycaster.intersectObjects(this.markerObjects, true);
-
-                if (globeIntersections.length === 0) return markerIntersections;
-
-                const globeDistance = globeIntersections[0].distance;
-                return markerIntersections.filter(hit => hit.distance < globeDistance - 0.001);
+                const intersects = this.raycaster.intersectObjects(this.markerObjects, true);
+                return intersects;
             }
         }
 
@@ -1632,11 +1591,7 @@
             }
 
             setupInteraction() {
-                this.interactionManager = new InteractionManager(
-                    this.camera,
-                    this.markerObjects,
-                    this.globe
-                );
+                this.interactionManager = new InteractionManager(this.camera, this.markerObjects);
             }
 
             animate = () => {
@@ -1704,9 +1659,6 @@
         function showProjectsAtLocation(projects) {
             const panel = document.getElementById('projectPanel');
             const content = document.getElementById('panelContent');
-
-            // Évite de conserver un ancien sélecteur lorsqu'on ouvre un autre projet.
-            content.innerHTML = '';
             window.portfolio.currentDisplayedProjects = projects;
 
             if (projects.length > 1) {
@@ -1720,10 +1672,10 @@
                     const categoryColor = CATEGORY_COLORS[project.categoryGroup];
                     const colorHex = hexToString(categoryColor);
                     selectorHTML += `
-                        <button type="button" class="project-option ${index === 0 ? 'active' : ''}"
+                        <div class="project-option ${index === 0 ? 'active' : ''}" 
                              onclick="window.showProjectDetail(window.portfolio.currentDisplayedProjects[${index}])">
                             <span style="color: ${colorHex}">●</span> ${project.name}
-                        </button>
+                        </div>
                     `;
                 });
 
@@ -1751,7 +1703,7 @@
                 
                 if (project.pdfUrl) {
                     linksHTML += `
-                        <a href="${project.pdfUrl}" target="_blank" rel="noopener noreferrer" class="project-link-btn pdf-btn">
+                        <a href="${project.pdfUrl}" target="_blank" class="project-link-btn pdf-btn">
                             <span class="icon">📄</span>
                             Télécharger PDF
                         </a>
@@ -1760,7 +1712,7 @@
                 
                 if (project.projectUrl) {
                     linksHTML += `
-                        <a href="${project.projectUrl}" target="_blank" rel="noopener noreferrer" class="project-link-btn link-btn">
+                        <a href="${project.projectUrl}" target="_blank" class="project-link-btn link-btn">
                             <span class="icon">🔗</span>
                             Voir le projet
                         </a>
@@ -1807,7 +1759,8 @@
                 content.innerHTML = detailHTML;
             }
 
-            document.querySelector('.close-btn')?.focus();
+            const closeBtn = content.parentElement.querySelector('.close-btn');
+            closeBtn?.focus();
         }
 
         // ============================================
@@ -1893,14 +1846,7 @@
         // ============================================
         function setupMarkerClickHandler(portfolio) {
             portfolio.container.addEventListener('click', (event) => {
-                // Les contrôles de zoom ne doivent jamais déclencher un marqueur situé dessous.
-                if (event.target.closest('.zoom-controls')) return;
-                if (!portfolio.interactionManager || !portfolio.inputHandler) return;
-
-                if (portfolio.inputHandler.hasDragged) {
-                    portfolio.inputHandler.hasDragged = false;
-                    return;
-                }
+                if (portfolio.inputHandler.isDragging) return;
 
                 const rect = portfolio.container.getBoundingClientRect();
                 const intersects = portfolio.interactionManager.checkIntersections(event, rect);
