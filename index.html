@@ -1301,6 +1301,20 @@
             const light = new THREE.PointLight(color, 0.5, 0.6);
             light.position.z = 0.1;
             group.add(light);
+
+            // Zone de clic invisible : plus large que le marqueur visible.
+            // Le matériau transparent reste détectable par le Raycaster Three.js.
+            const hitGeometry = new THREE.SphereGeometry(0.055, 12, 12);
+            const hitMaterial = new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0,
+                depthWrite: false
+            });
+            const hitArea = new THREE.Mesh(hitGeometry, hitMaterial);
+            hitArea.position.z = 0.1;
+            hitArea.userData.isHitArea = true;
+            group.add(hitArea);
             
             return group;
         }
@@ -1470,6 +1484,7 @@
                 this.inputHandler = null;
                 this.interactionManager = null;
                 this.currentDisplayedProjects = [];
+                this.animationFrameId = null;
                 this.targetZoom  = 3;
                 this.currentZoom = 3;
                 this.minZoom     = 1.4;
@@ -1640,7 +1655,7 @@
             }
 
             animate = () => {
-                requestAnimationFrame(this.animate);
+                this.animationFrameId = requestAnimationFrame(this.animate);
 
                 // Zoom fluide avec easing
                 this.currentZoom += (this.targetZoom - this.currentZoom) * this.zoomEasing;
@@ -1676,6 +1691,19 @@
                 this.renderer.render(this.scene, this.camera);
             }
 
+            pauseAnimation() {
+                if (this.animationFrameId !== null) {
+                    cancelAnimationFrame(this.animationFrameId);
+                    this.animationFrameId = null;
+                }
+            }
+
+            resumeAnimation() {
+                if (this.animationFrameId === null) {
+                    this.animate();
+                }
+            }
+
             onWindowResize() {
                 const width = this.container.clientWidth;
                 const height = this.container.clientHeight;
@@ -1687,6 +1715,7 @@
 
             closePanel() {
                 document.getElementById('projectPanel').classList.remove('active');
+                this.resumeAnimation();
             }
 
             hideLoadingSpinner() {
@@ -1704,6 +1733,8 @@
         function showProjectsAtLocation(projects) {
             const panel = document.getElementById('projectPanel');
             const content = document.getElementById('panelContent');
+
+            // Le globe et les marqueurs continuent leur animation pendant l'ouverture du panneau.
 
             // Évite de conserver un ancien sélecteur lorsqu'on ouvre un autre projet.
             content.innerHTML = '';
