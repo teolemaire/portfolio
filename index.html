@@ -902,6 +902,135 @@
             font-size: 13px;
             word-break: break-all;
         }
+
+        /* ===== THÈME : variables ===== */
+:root {
+    --bg: #0a0e27;
+    --surface: #161b22;
+    --accent: #4a9eff;
+    --text: #e6edf3;
+    --text-soft: #b6c2d1;
+    --muted: #8b949e;
+    --glass: rgba(13, 17, 23, 0.72);
+    --border: rgba(74, 158, 255, 0.25);
+}
+
+body { cursor: auto; }
+
+/* ===== Header en verre dépoli ===== */
+.header {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+}
+.header h1 { color: #fff; font-size: clamp(22px, 3vw, 28px); }
+.header .bio { color: var(--text-soft); font-size: 14px; }
+
+/* ===== Carte CV ===== */
+.cv-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+}
+.cv-card h3 { color: #fff; }
+.cv-card p { color: var(--text-soft); }
+.cv-icon { animation: none; }
+@keyframes float {
+    0%, 100% { transform: translateY(-50%); }
+    50% { transform: translateY(calc(-50% - 12px)); }
+}
+
+/* ===== Panneau projet sombre ===== */
+.project-panel {
+    background: rgba(13, 17, 23, 0.96);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-left: 1px solid var(--border);
+}
+.project-panel h2 { color: #fff; }
+.project-meta { color: var(--muted); }
+.project-section h3 { color: #7cc0ff; }
+.project-section p { color: #c9d1d9; }
+.project-selector { border-bottom-color: rgba(255, 255, 255, 0.1); }
+.project-selector h3 { color: #fff; }
+.project-option {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+}
+.project-option:hover { background: rgba(74, 158, 255, 0.15); border-color: var(--accent); }
+.project-option.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.close-btn { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.close-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.project-panel::-webkit-scrollbar-track { background: transparent; }
+.project-panel::-webkit-scrollbar-thumb { background: #30363d; }
+
+/* Pastilles d'outils + liste de résultats */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: rgba(74, 158, 255, 0.12);
+    border: 1px solid rgba(74, 158, 255, 0.3);
+    color: #9cc9ff;
+}
+.results-list { padding-left: 18px; color: #c9d1d9; font-size: 14px; line-height: 1.7; }
+.results-list li::marker { color: var(--accent); }
+
+/* ===== Cartes projet ===== */
+.card-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    display: block;
+}
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+.project-card .card-title { color: #fff; font-size: 17px; margin-bottom: 6px; }
+
+/* ===== Section parcours ===== */
+.cv-item { cursor: default; }
+.university-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+.university-logo { width: 100%; max-width: 140px; height: 72px; object-fit: contain; }
+
+/* ===== Contact ===== */
+.contact-card p { word-break: normal; overflow-wrap: anywhere; }
+
+/* ===== Accessibilité ===== */
+a:focus-visible, button:focus-visible, .project-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+}
+
+/* ===== Mobile ===== */
+@media (max-width: 768px) {
+    .header { position: static; max-width: none; margin: 16px; animation: none; }
+    .header .bio { display: none; }
+    .zoom-hint { display: none; }
+    .cv-card { margin: 0 auto; }
+}
+
+
+        
     </style>
 </head>
 
