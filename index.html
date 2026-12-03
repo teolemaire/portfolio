@@ -1778,6 +1778,31 @@ a:focus-visible, button:focus-visible, .project-card:focus-visible {
                 if (spinner) {
                     spinner.style.opacity = '0';
                     setTimeout(() => spinner.remove(), 300);
+
+                            createAtmosphere() {
+                        const atmosphere = new THREE.Mesh(
+                            new THREE.SphereGeometry(1.15, 64, 64),
+                            new THREE.ShaderMaterial({
+                                vertexShader: `
+                                    varying vec3 vNormal;
+                                    void main() {
+                                        vNormal = normalize(normalMatrix * normal);
+                                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                                    }`,
+                                fragmentShader: `
+                                    varying vec3 vNormal;
+                                    void main() {
+                                        float intensity = pow(max(0.0, 0.72 - dot(vNormal, vec3(0.0, 0.0, 1.0))), 2.0);
+                                        gl_FragColor = vec4(0.29, 0.62, 1.0, 1.0) * intensity;
+                                    }`,
+                                blending: THREE.AdditiveBlending,
+                                side: THREE.BackSide,
+                                transparent: true,
+                                depthWrite: false
+                            })
+                        );
+                        this.scene.add(atmosphere);
+                    }
                 }
             }
         }
