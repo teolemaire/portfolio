@@ -1572,6 +1572,7 @@ a:focus-visible, button:focus-visible, .project-card:focus-visible {
                     this.setupLights();
                     createSpaceBackground(this.scene);
                     await this.createGlobe();
+                    this.createAtmosphere();
                     this.createMarkers();
                     this.setupControls();
                     this.setupInteraction();
