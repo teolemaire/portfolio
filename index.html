@@ -1709,6 +1709,7 @@
                 this.minZoom     = 1.4;
                 this.maxZoom     = 5.0;
                 this.zoomEasing  = 0.08;
+                this.manualZoomOffset = 0;
                 this.init();
             }
 
@@ -2099,20 +2100,36 @@
             }
 
             setupZoom() {
-                // Molette souris
-                // Le défilement de la page pilote désormais le récit ; la molette ne doit pas le bloquer.
-                // Les boutons + / − restent disponibles pour le zoom manuel.
 
-                // Boutons +/-
+                // Fonction commune pour appliquer le zoom manuel
+                const applyZoomOffset = (delta) => {
+                    const baseZoom = this.storyZoom ?? 3;
+            
+                    const minOffset = this.minZoom - baseZoom;
+                    const maxOffset = this.maxZoom - baseZoom;
+            
+                    this.manualZoomOffset = Math.max(
+                        minOffset,
+                        Math.min(
+                            maxOffset,
+                            this.manualZoomOffset + delta
+                        )
+                    );
+                };
+            
+                // Bouton +
                 document.getElementById('zoomIn')?.addEventListener('click', () => {
-                    this.targetZoom = Math.max(this.minZoom, this.targetZoom - 0.3);
+                    applyZoomOffset(-0.3);
                 });
+            
+                // Bouton -
                 document.getElementById('zoomOut')?.addEventListener('click', () => {
-                    this.targetZoom = Math.min(this.maxZoom, this.targetZoom + 0.3);
+                    applyZoomOffset(0.3);
                 });
-
+            
                 // Pinch mobile (deux doigts)
                 let lastPinchDist = null;
+            
                 this.container.addEventListener('touchstart', (e) => {
                     if (e.touches.length === 2) {
                         lastPinchDist = Math.hypot(
@@ -2121,17 +2138,23 @@
                         );
                     }
                 }, { passive: true });
+            
                 this.container.addEventListener('touchmove', (e) => {
                     if (e.touches.length === 2 && lastPinchDist !== null) {
+            
                         const dist = Math.hypot(
                             e.touches[0].clientX - e.touches[1].clientX,
                             e.touches[0].clientY - e.touches[1].clientY
                         );
+            
                         const delta = (lastPinchDist - dist) * 0.01;
-                        this.targetZoom = Math.min(this.maxZoom, Math.max(this.minZoom, this.targetZoom + delta));
+            
+                        applyZoomOffset(delta);
+            
                         lastPinchDist = dist;
                     }
                 }, { passive: true });
+            
                 this.container.addEventListener('touchend', () => {
                     lastPinchDist = null;
                 }, { passive: true });
@@ -2145,14 +2168,23 @@
                 requestAnimationFrame(this.animate);
 
                 this.updateStoryScroll?.();
-                const inStory = this.storyTarget && (this.storyTarget.active || window.scrollY > 80);
-                if (inStory && this.storyZoom !== undefined) {
-                    this.targetZoom = this.storyZoom;
-                } else if (window.scrollY < 80) {
-                    this.targetZoom = 3;
-                }
 
-                this.currentZoom += (this.targetZoom - this.currentZoom) * this.zoomEasing;
+                // Zoom automatique du scrollytelling
+                const baseZoom = this.storyZoom ?? 3;
+
+                // Ajout du zoom manuel
+                this.targetZoom = Math.max(
+                    this.minZoom,
+                    Math.min(
+                        this.maxZoom,
+                        baseZoom + this.manualZoomOffset
+                    )
+                );
+
+                // Transition fluide
+                this.currentZoom +=
+                    (this.targetZoom - this.currentZoom) * this.zoomEasing;
+
                 this.camera.position.z = this.currentZoom;
 
                 const rotation = this.animationController.update(this.inputHandler.isDragging);
