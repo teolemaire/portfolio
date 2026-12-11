@@ -488,12 +488,14 @@
             vertical-align: middle;
         }
 
-                .universities-section {
+         .universities-section {
             margin-bottom: 50px;
             padding: 40px 30px;
             background: rgba(74, 158, 255, 0.05);
             border-radius: 16px;
             border: 1px solid rgba(74, 158, 255, 0.2);
+            box-sizing: border-box;
+            width: 100%;
         }
 
         .universities-section h3 {
@@ -506,18 +508,34 @@
 
         .universities-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 25px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
         }
 
         .university-item {
+            min-width: 0;
             background: white;
-            padding: 20px;
+            padding: 20px 12px;
             border-radius: 12px;
             text-align: center;
             transition: all 0.3s;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             border: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .university-logo {
+            display: block;
+            width: 100%;
+            max-width: 140px;
+            height: 75px;
+            margin-bottom: 12px;
+            object-fit: contain;
+            filter: grayscale(100%);
+            transition: filter 0.3s;
         }
 
         .university-item img[alt="AgroParisTech"] {
@@ -531,15 +549,6 @@
             border-color: #4a9eff;
         }
 
-        .university-logo {
-            height: 80px;
-            width: auto;
-            margin-bottom: 12px;
-            object-fit: contain;
-            filter: grayscale(100%);
-            transition: filter 0.3s;
-        }
-
         .university-item:hover .university-logo {
             filter: grayscale(0%);
         }
@@ -550,15 +559,54 @@
             font-weight: 500;
             margin: 0;
             line-height: 1.4;
+            overflow-wrap: break-word;
         }
 
-        @media (max-width: 768px) {
+        /* Tablettes */
+        @media (max-width: 900px) {
             .universities-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 15px;
+            }
+        }
+
+        /* Téléphones */
+        @media (max-width: 480px) {
+            .universities-section {
+                padding: 25px 12px;
+                margin-bottom: 30px;
+                border-radius: 12px;
             }
 
-            .universities-section {
-                padding: 30px 20px;
+            .universities-section h3 {
+                font-size: 18px;
+                margin-bottom: 20px;
+            }
+
+            .universities-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .university-item {
+                padding: 14px 8px;
+                border-radius: 10px;
+            }
+
+            .university-logo {
+                height: 60px;
+                max-width: 100%;
+                margin-bottom: 8px;
+            }
+
+            .university-item p {
+                font-size: 11px;
+                line-height: 1.35;
+            }
+
+            /* Désactive le déplacement au survol sur écran tactile */
+            .university-item:hover {
+                transform: none;
             }
         }
 
